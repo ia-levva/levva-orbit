@@ -13,6 +13,8 @@ Plataforma para acelerar onboarding em squads estratégicos. Backend Node.js/Exp
 
 ## Setup
 
+> **Dica:** Você também pode pedir para a IA executar o setup completo por você. Use o comando `/bmad-quick-dev` com um pedido para subir tudo via `podman-compose`. Garanta que os pré-requisitos estão instalados antes de delegar.
+
 ### 1. Clonar e configurar variáveis de ambiente
 
 ```bash
