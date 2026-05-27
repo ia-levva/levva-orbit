@@ -1,6 +1,11 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import axios from 'axios'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from './useAuth'
+import { useAuthStore } from './authStore'
+import { getDashboardRoute } from '../../router'
 
 const loginSchema = z.object({
   email: z.string().email('E-mail inválido'),
@@ -10,24 +15,34 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>
 
 /**
- * LoginPage — UI scaffold for Story 1.1.
+ * LoginPage — connects form to the auth API (Story 1.2).
  *
- * Renders a functional email/password form with validation.
- * The actual API call (POST /api/v1/auth/login) and auth store integration
- * are implemented in Story 1.2.
+ * On success: stores token + user in authStore (Zustand).
+ * Post-login redirect is implemented in Story 1.3 via ProtectedRoute.
  */
 export default function LoginPage() {
+  const { login, isLoggingIn, loginError } = useAuth()
+  const navigate = useNavigate()
+
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   })
 
-  const onSubmit = (data: LoginFormData) => {
-    // TODO (Story 1.2): call authService.login(data) and store token
-    console.log('Login attempt:', data.email)
+  const onSubmit = async (data: LoginFormData) => {
+    try {
+      await login(data)
+      // Ler o estado atualizado do store diretamente (já foi atualizado pelo onSuccess)
+      const { user } = useAuthStore.getState()
+      if (user) {
+        navigate(getDashboardRoute(user.role), { replace: true })
+      }
+    } catch {
+      // Erro capturado em loginError via TanStack Query — nenhuma ação necessária aqui
+    }
   }
 
   return (
@@ -93,13 +108,22 @@ export default function LoginPage() {
             )}
           </div>
 
+          {/* API error message */}
+          {loginError && (
+            <p role="alert" className="text-sm text-destructive text-center">
+              {axios.isAxiosError(loginError) && loginError.response?.status === 401
+                ? 'Credenciais inválidas. Tente novamente.'
+                : 'Ocorreu um erro inesperado. Tente novamente.'}
+            </p>
+          )}
+
           {/* Submit */}
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isLoggingIn}
             className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 w-full"
           >
-            {isSubmitting ? 'Entrando...' : 'Entrar'}
+            {isLoggingIn ? 'Entrando...' : 'Entrar'}
           </button>
         </form>
       </div>

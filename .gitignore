@@ -7,6 +7,9 @@ node_modules/
 dist/
 build/
 
+# TypeScript incremental build cache
+*.tsbuildinfo
+
 # Environment files (never commit secrets)
 .env
 .env.local
@@ -35,3 +38,10 @@ coverage/
 
 # Prisma
 backend/prisma/migrations/*.lock
+
+# Test artifacts
+test_output.txt
+
+# QA curl session files (gerados pelos comandos do README)
+cookies.txt
+colab-cookies.txt

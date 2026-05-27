@@ -50,5 +50,18 @@ model SquadMembership {
   user  User  @relation(fields: [userId], references: [id])
   squad Squad @relation(fields: [squadId], references: [id])
 
+  @@unique([userId, squadId])
   @@map("squad_memberships")
+}
+
+model AuditEvent {
+  id         String   @id @default(uuid())
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  action     String
+  actorId    String?  @map("actor_id")
+  payload    Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("audit_events")
 }

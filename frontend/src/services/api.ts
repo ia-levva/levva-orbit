@@ -1,23 +1,95 @@
 import axios from 'axios'
+import { useAuthStore } from '../features/auth/authStore'
+import type { AuthUser } from '../types'
+import { decodeJwtPayload } from '../lib/utils'
 
-/**
- * Base Axios instance for all API calls.
- *
- * Base URL:
- * - Development: uses VITE_API_URL env var (http://localhost:3001)
- * - Production:  falls back to /api/v1 (nginx proxy handles routing)
- *
- * Auth interceptors (token refresh + auto-logout on 401) will be added
- * in Story 1.3 once the auth module is implemented.
- */
+const BASE_URL = `${import.meta.env.VITE_API_URL ?? ''}/api/v1`
+
 export const api = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL ?? ''}/api/v1`,
-  withCredentials: true, // Required for httpOnly refresh token cookie
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: BASE_URL,
+  withCredentials: true,
+  headers: { 'Content-Type': 'application/json' },
 })
 
-// Story 1.3 will add:
-// api.interceptors.request.use(...)  — attach access token from authStore
-// api.interceptors.response.use(...) — handle 401 with silent token refresh
+// ── Request: anexar Bearer token ──────────────────────────────
+api.interceptors.request.use((config) => {
+  const { accessToken } = useAuthStore.getState()
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`
+  }
+  return config
+})
+
+// ── Response: renovação silenciosa em 401 ────────────────────
+let isRefreshing = false
+type QueueEntry = { resolve: (token: string) => void; reject: (err: unknown) => void }
+let failedQueue: QueueEntry[] = []
+
+function processQueue(error: unknown, token: string | null = null): void {
+  failedQueue.forEach(({ resolve, reject }) => {
+    if (error) reject(error)
+    else resolve(token!)
+  })
+  failedQueue = []
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config as typeof error.config & { _retry?: boolean }
+
+    // Não tentar refresh para a própria rota de refresh (evita loop infinito)
+    const isRefreshRoute = originalRequest?.url?.includes('/auth/refresh')
+
+    if (error.response?.status === 401 && !originalRequest?._retry && !isRefreshRoute) {
+      if (isRefreshing) {
+        // Enfileirar esta requisição até o refresh completar
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject })
+        }).then((token) => {
+          originalRequest.headers.Authorization = `Bearer ${token}`
+          originalRequest._retry = true
+          return api(originalRequest)
+        })
+      }
+
+      originalRequest._retry = true
+      isRefreshing = true
+
+      try {
+        // Chamada DIRETA (sem `api` nem `authService`) para evitar import circular e loop
+        const response = await axios.post(
+          `${BASE_URL}/auth/refresh`,
+          {},
+          { withCredentials: true, timeout: 10000 },
+        )
+        const { accessToken } = response.data.data as { accessToken: string }
+
+        const payload = decodeJwtPayload<{
+          sub: string
+          email: string
+          name: string
+          role: AuthUser['role']
+        }>(accessToken)
+        useAuthStore.getState().setAuth(
+          { id: payload.sub, email: payload.email, name: payload.name, role: payload.role },
+          accessToken,
+        )
+
+        processQueue(null, accessToken)
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`
+        return api(originalRequest)
+      } catch (refreshError) {
+        processQueue(refreshError, null)
+        useAuthStore.getState().logout()
+        // Redirecionar para /login sem depender do React Router (fora do contexto)
+        window.location.href = '/login'
+        return Promise.reject(refreshError)
+      } finally {
+        isRefreshing = false
+      }
+    }
+
+    return Promise.reject(error)
+  },
+)

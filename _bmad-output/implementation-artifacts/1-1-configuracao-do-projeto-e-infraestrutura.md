@@ -565,3 +565,22 @@ Todos os arquivos são NOVOS (projeto greenfield):
 - `frontend/src/services/api.ts`
 - `frontend/src/types/index.ts`
 - `frontend/src/test/setup.ts`
+
+### Review Findings
+
+> Code review realizado em 2026-05-18. Modo: full. Camadas: Blind Hunter, Edge Case Hunter, Acceptance Auditor.
+> Critérios de aceite: AC1 ✅ AC2 ✅ AC3 ✅ AC4 ✅ AC5 ✅ — todos aprovados.
+
+**Patches (5 itens — correções sem ambiguidade):**
+
+- [x] [Review][Patch] Criar `.gitignore` na raiz — `node_modules` do backend e frontend foram versionados sem `.gitignore`, inflando o repositório e expondo binários de plataforma incompatíveis [`/`]
+- [x] [Review][Patch] `validate.middleware.ts`: atribuir resultado do parse de volta a `req[target]` — o valor parseado (com coercions/transforms/defaults do Zod) é calculado mas nunca atribuído; chamadas futuras perderão transformações silenciosamente [`backend/src/middleware/validate.middleware.ts`]
+- [x] [Review][Patch] `backend/Dockerfile` stage produção: mover `prisma` de `devDependencies` para `dependencies` — `RUN npx prisma generate` após `npm ci --omit=dev` falha porque o CLI `prisma` não está disponível sem as devDeps [`backend/Dockerfile`, `backend/package.json`]
+- [x] [Review][Patch] `LoginPage.tsx`: remover `console.log('Login attempt:', data.email)` — PII (e-mail do usuário) gravado no console do browser [`frontend/src/features/auth/LoginPage.tsx:34`]
+- [x] [Review][Patch] Criar `.dockerignore` em `backend/` e `frontend/` — sem esse arquivo, `COPY . .` nos Dockerfiles copia os `node_modules` do host para o container, sobrescrevendo os binários instalados pela imagem (falha silenciosa em cross-platform) [`backend/Dockerfile`, `frontend/Dockerfile`]
+
+**Deferred (3 itens — pré-existentes ou aceitáveis no escopo do scaffold):**
+
+- [x] [Review][Defer] Volume dev do frontend não monta arquivos raiz (`index.html`, `vite.config.ts`) — alterações nesses arquivos exigem restart do container [`docker-compose.dev.yml`] — deferred, limitação conhecida de setups Vite+Docker
+- [x] [Review][Defer] `PRISMA_ERROR_MAP` incompleto — `P2003` (FK violation) e `P2011` (null constraint) caem no handler genérico 500 [`backend/src/lib/errors.ts`] — deferred, nenhuma rota usa essas operações ainda
+- [x] [Review][Defer] `config/index.ts` chama `process.exit(1)` em tempo de importação — futuros testes que importem módulos que dependam de `config` sem mock falharão imediatamente [`backend/src/config/index.ts`] — deferred, padrão intencional; documentar na wiki de testes

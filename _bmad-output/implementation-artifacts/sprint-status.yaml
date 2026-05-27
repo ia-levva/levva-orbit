@@ -1,0 +1,101 @@
+# generated: 2026-05-19
+# last_updated: 2026-05-20
+# project: levva-orbit
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: _bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+
+generated: 2026-05-19
+last_updated: 2026-05-26
+project: levva-orbit
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+
+development_status:
+  # ── Epic 1: Fundação e Autenticação ──────────────────────────
+  epic-1: in-progress
+  1-1-configuracao-do-projeto-e-infraestrutura: review
+  1-2-autenticacao-de-usuario: done
+  1-3-shell-autenticado-com-controle-de-acesso-por-papel: done
+  1-4-gestao-administrativa-de-usuarios-e-squads: done
+  1-5-associacao-de-contexto-de-squad: done
+  epic-1-retrospective: optional
+
+  # ── Epic 2: Jornada de Onboarding ────────────────────────────
+  epic-2: backlog
+  2-1-inicializacao-e-visualizacao-da-jornada-de-onboarding: backlog
+  2-2-dependencias-entre-passos-de-onboarding: backlog
+  2-3-conclusao-de-passo-de-onboarding: backlog
+  2-4-registro-de-excecao-com-justificativa: backlog
+  2-5-recalculo-de-estado-da-jornada-e-historico-de-status: backlog
+  epic-2-retrospective: optional
+
+  # ── Epic 3: Pendências e Desbloqueio Operacional ─────────────
+  epic-3: backlog
+  3-1-registro-de-pendencia-de-onboarding: backlog
+  3-2-acompanhamento-de-pendencias-pelo-colaborador: backlog
+  3-3-reclassificacao-de-criticidade-de-pendencia: backlog
+  3-4-sinalizacao-de-risco-operacional-por-pendencias-criticas: backlog
+  epic-3-retrospective: optional
+
+  # ── Epic 4: Recomendações Explicáveis ────────────────────────
+  epic-4: backlog
+  4-1-exibicao-de-recomendacoes-com-tipo-fonte-e-justificativa: backlog
+  4-2-gestao-de-recomendacoes-pelo-dho-admin: backlog
+  4-3-fila-de-revisao-humana-em-pontos-sensiveis: backlog
+  4-4-rastreabilidade-de-versao-e-integridade-das-recomendacoes: backlog
+  epic-4-retrospective: optional
+
+  # ── Epic 5: Prontidão e Visibilidade para Liderança ──────────
+  epic-5: backlog
+  5-1-widget-de-prontidao-para-o-colaborador: backlog
+  5-2-dashboard-de-lideranca-status-por-pessoa: backlog
+  5-3-identificacao-de-pendencias-criticas-pela-lideranca: backlog
+  5-4-gestao-de-criterios-de-prontidao-com-versionamento: backlog
+  epic-5-retrospective: optional
+
+  # ── Epic 6: Governança, Auditoria e DHO ──────────────────────
+  epic-6: backlog
+  6-1-trilha-de-auditoria-operacional: backlog
+  6-2-investigacao-de-casos-pelo-dho: backlog
+  6-3-registro-de-ownership-de-regras-e-orientacoes: backlog
+  6-4-publicacao-de-nova-versao-de-regra-com-rastreabilidade: backlog
+  epic-6-retrospective: optional
+
+  # ── Epic 7: Integração Operacional ───────────────────────────
+  epic-7: backlog
+  7-1-importacao-de-novos-colaboradores-via-api: backlog
+  7-2-sincronizacao-de-status-de-pendencias-via-api: backlog
+  7-3-validacao-de-schema-e-rejeicao-explicita-de-payload: backlog
+  7-4-registro-e-recuperacao-de-falhas-de-integracao: backlog
+  epic-7-retrospective: optional

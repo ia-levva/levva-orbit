@@ -37,6 +37,10 @@ export interface SquadMembership {
   startDate: string
 }
 
+export interface SquadMembershipWithUser extends SquadMembership {
+  user: Pick<User, 'id' | 'name' | 'email' | 'role'>
+}
+
 // ── API Response wrappers ──────────────────────────────────────
 
 export interface ApiResponse<T> {
@@ -57,5 +61,32 @@ export interface ApiError {
     code: string
     message: string
     details?: Record<string, unknown>
+  }
+}
+
+// ── Auth ──────────────────────────────────────────────────────
+
+export interface LoginRequest {
+  email: string
+  password: string
+}
+
+export interface AuthUser {
+  id: string
+  email: string
+  name: string
+  role: UserRole
+}
+
+export interface LoginResponse {
+  data: {
+    accessToken: string
+    user: AuthUser
+  }
+}
+
+export interface RefreshResponse {
+  data: {
+    accessToken: string
   }
 }
