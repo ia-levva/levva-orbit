@@ -13,8 +13,15 @@ type Target = 'body' | 'params' | 'query'
 export function validate(schema: ZodSchema, target: Target = 'body') {
   return (req: Request, _res: Response, next: NextFunction): void => {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ;(req as any)[target] = schema.parse(req[target])
+      const parsed = schema.parse(req[target])
+      // Use defineProperty to handle targets like `query` that may be defined
+      // as a getter-only property on the IncomingMessage prototype.
+      Object.defineProperty(req, target, {
+        value: parsed,
+        writable: true,
+        configurable: true,
+        enumerable: true,
+      })
       next()
     } catch (err) {
       next(err)
